@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Codes de Test - Domaine Bini</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #047857 0%, #10b981 100%);
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 1rem;
+            font-size: 2rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .price-info {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            font-weight: 600;
+            font-size: 1.125rem;
+        }
+
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #6B7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #047857;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .qr-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        .qr-header {
+            margin-bottom: 1rem;
+        }
+
+        .qr-type {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .type-adulte { background: #DBEAFE; color: #1E40AF; }
+        .type-enfant { background: #D1FAE5; color: #065F46; }
+        .type-groupe { background: #FEF3C7; color: #92400E; }
+        .type-vip { background: #EDE9FE; color: #5B21B6; }
+
+        .qr-name {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #1F2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .qr-code-container {
+            display: flex;
+            justify-content: center;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: #F9FAFB;
+            border-radius: 8px;
+        }
+
+        .qr-info {
+            text-align: left;
+            font-size: 0.875rem;
+            color: #6B7280;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #E5E7EB;
+        }
+
+        .qr-info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            align-items: center;
+        }
+
+        .qr-info-label {
+            font-weight: 500;
+        }
+
+        .qr-info-value {
+            color: #1F2937;
+            font-weight: 600;
+        }
+
+        .price-highlight {
+            background: #FEF3C7;
+            color: #92400E;
+            padding: 0.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-top: 0.5rem;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-non-valide {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+
+        .status-expire {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .zones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .zone-badge {
+            padding: 0.25rem 0.625rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .zone-lagune { background: #CFFAFE; color: #155E75; }
+        .zone-restaurant { background: #FEE2E2; color: #991B1B; }
+        .zone-plantation { background: #D1FAE5; color: #065F46; }
+        .zone-privee { background: #EDE9FE; color: #5B21B6; }
+
+        .print-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: white;
+            color: #047857;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            font-size: 1rem;
+            transition: transform 0.2s;
+            z-index: 10;
+        }
+
+        .print-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 1rem;
+            }
+
+            .print-btn, .stats-summary, .price-info {
+                display: none;
+            }
+
+            .subtitle {
+                color: #6B7280;
+            }
+
+            .grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌴 QR Codes de Test - Domaine Bini</h1>
+        <p class="subtitle">Scannez ces QR codes avec votre application PWA</p>
+        <div class="price-info">
+            💰 Tarif: 15 000 FCFA par personne • Capacité: 350 personnes/jour (Site Abidjan Lagune)
+        </div>
+
+        <div class="stats-summary" id="stats"></div>
+
+        <div class="grid" id="qr-grid"></div>
+    </div>
+
+    <button class="print-btn" onclick="window.print()">🖨️ Imprimer les QR Codes</button>
+
+    <script>
+        const PRICE_PER_PERSON = 15000;
+
+        const tickets = [
+            {
+                qrCode: 'BINI-2024-001',
+                visitorName: 'Kouassi Adjoua',
+                ticketType: 'adulte',
+                status: 'non_valide',
+                zones: ['lagune', 'restaurant'],
+                groupSize: 1
+            },
+            {
+                qrCode: 'BINI-2024-002',
+                visitorName: 'Yao Famille',
+                ticketType: 'groupe',
+                status: 'non_valide',
+                zones: ['lagune', 'restaurant', 'plantation'],
+                groupSize: 5
+            },
+            {
+                qrCode: 'BINI-2024-003',
+                visitorName: 'N\'Guessan Patrick',
+                ticketType: 'vip',
+                status: 'non_valide',
+                zones: ['lagune', 'restaurant', 'plantation', 'zone_privee'],
+                groupSize: 1
+            },
+            {
+                qrCode: 'BINI-2024-004',
+                visitorName: 'Koné Enfants',
+                ticketType: 'enfant',
+                status: 'non_valide',
+                zones: ['lagune'],
+                groupSize: 2
+            },
+            {
+                qrCode: 'BINI-2024-005',
+                visitorName: 'Bamba Issiaka',
+                ticketType: 'adulte',
+                status: 'expire',
+                zones: ['lagune', 'restaurant'],
+                groupSize: 1
+            },
+            {
+                qrCode: 'BINI-2024-006',
+                visitorName: 'Traoré Grande Famille',
+                ticketType: 'groupe',
+                status: 'non_valide',
+                zones: ['lagune', 'restaurant', 'plantation'],
+                groupSize: 12
+            },
+            {
+                qrCode: 'BINI-2024-007',
+                visitorName: 'Diabaté Couple',
+                ticketType: 'adulte',
+                status: 'non_valide',
+                zones: ['lagune', 'restaurant'],
+                groupSize: 2
+            },
+            {
+                qrCode: 'BINI-2024-008',
+                visitorName: 'Sangaré Event',
+                ticketType: 'groupe',
+                status: 'non_valide',
+                zones: ['lagune', 'restaurant', 'plantation', 'zone_privee'],
+                groupSize: 20
+            },
+            {
+                qrCode: 'BINI-2024-009',
+                visitorName: 'Coulibaly Solo',
+                ticketType: 'adulte',
+                status: 'non_valide',
+                zones: ['lagune', 'restaurant'],
+                groupSize: 1
+            },
+            {
+                qrCode: 'BINI-2024-010',
+                visitorName: 'Ouattara Famille',
+                ticketType: 'groupe',
+                status: 'non_valide',
+                zones: ['lagune', 'restaurant', 'plantation'],
+                groupSize: 8
+            },
+            {
+                qrCode: 'BINI-2024-011',
+                visitorName: 'Soro VIP',
+                ticketType: 'vip',
+                status: 'non_valide',
+                zones: ['lagune', 'restaurant', 'plantation', 'zone_privee'],
+                groupSize: 3
+            },
+            {
+                qrCode: 'BINI-2024-012',
+                visitorName: 'Koffi Enfants',
+                ticketType: 'enfant',
+                status: 'non_valide',
+                zones: ['lagune'],
+                groupSize: 4
+            },
+            {
+                qrCode: 'BINI-2024-013',
+                visitorName: 'Touré Entreprise',
+                ticketType: 'groupe',
+                status: 'non_valide',
+                zones: ['lagune', 'restaurant', 'plantation', 'zone_privee'],
+                groupSize: 15
+            },
+            {
+                qrCode: 'BINI-2024-014',
+                visitorName: 'Bakayoko Couple',
+                ticketType: 'adulte',
+                status: 'non_valide',
+                zones: ['lagune', 'restaurant'],
+                groupSize: 2
+            },
+            {
+                qrCode: 'BINI-2024-015',
+                visitorName: 'Diomandé Groupe',
+                ticketType: 'groupe',
+                status: 'non_valide',
+                zones: ['lagune', 'restaurant', 'plantation'],
+                groupSize: 10
+            }
+        ];
+
+        const typeLabels = {
+            adulte: 'Adulte',
+            enfant: 'Enfant',
+            groupe: 'Groupe',
+            vip: 'VIP'
+        };
+
+        const statusLabels = {
+            non_valide: 'Non Validé',
+            expire: 'Expiré'
+        };
+
+        const zoneLabels = {
+            lagune: '🌊 Lagune',
+            restaurant: '🍽️ Restaurant',
+            plantation: '🌴 Plantation',
+            zone_privee: '🔒 Zone Privée'
+        };
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('fr-FR').format(amount) + ' FCFA';
+        }
+
+        function calculatePrice(groupSize) {
+            return groupSize * PRICE_PER_PERSON;
+        }
+
+        // Calculer les stats
+        const totalTickets = tickets.length;
+        const validTickets = tickets.filter(t => t.status === 'non_valide').length;
+        const totalPeople = tickets.reduce((sum, t) => sum + (t.status === 'non_valide' ? t.groupSize : 0), 0);
+        const totalRevenue = tickets.reduce((sum, t) => sum + (t.status === 'non_valide' ? calculatePrice(t.groupSize) : 0), 0);
+
+        // Afficher les stats
+        const statsContainer = document.getElementById('stats');
+        statsContainer.innerHTML = `
+            <div class="stat-box">
+                <div class="stat-label">Total Tickets</div>
+                <div class="stat-value">${totalTickets}</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Tickets Valides</div>
+                <div class="stat-value">${validTickets}</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Total Personnes</div>
+                <div class="stat-value">${totalPeople}</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Revenus Potentiels</div>
+                <div class="stat-value" style="font-size: 1.25rem;">${formatCurrency(totalRevenue)}</div>
+            </div>
+        `;
+
+        const grid = document.getElementById('qr-grid');
+
+        tickets.forEach((ticket, index) => {
+            const totalPrice = calculatePrice(ticket.groupSize);
+
+            const card = document.createElement('div');
+            card.className = 'qr-card';
+
+            const header = document.createElement('div');
+            header.className = 'qr-header';
+            
+            const typeSpan = document.createElement('span');
+            typeSpan.className = `qr-type type-${ticket.ticketType}`;
+            typeSpan.textContent = typeLabels[ticket.ticketType];
+            
+            const name = document.createElement('div');
+            name.className = 'qr-name';
+            name.textContent = ticket.visitorName;
+
+            header.appendChild(typeSpan);
+            header.appendChild(name);
+
+            const qrContainer = document.createElement('div');
+            qrContainer.className = 'qr-code-container';
+            qrContainer.id = `qrcode-${index}`;
+
+            const info = document.createElement('div');
+            info.className = 'qr-info';
+            
+            info.innerHTML = `
+                <div class="qr-info-item">
+                    <span class="qr-info-label">Code:</span>
+                    <span class="qr-info-value">${ticket.qrCode}</span>
+                </div>
+                <div class="qr-info-item">
+                    <span class="qr-info-label">Statut:</span>
+                    <span class="status-badge status-${ticket.status}">${statusLabels[ticket.status]}</span>
+                </div>
+                <div class="qr-info-item">
+                    <span class="qr-info-label">Personnes:</span>
+                    <span class="qr-info-value">${ticket.groupSize} personne${ticket.groupSize > 1 ? 's' : ''}</span>
+                </div>
+                <div class="qr-info-item">
+                    <span class="qr-info-label">Zones:</span>
+                    <div class="zones">
+                        ${ticket.zones.map(zone => 
+                            `<span class="zone-badge zone-${zone}">${zoneLabels[zone]}</span>`
+                        ).join('')}
+                    </div>
+                </div>
+                <div class="price-highlight">
+                    💰 ${formatCurrency(totalPrice)}
+                    ${ticket.groupSize > 1 ? `<div style="font-size: 0.75rem; margin-top: 0.25rem; opacity: 0.8;">(${ticket.groupSize} × ${formatCurrency(PRICE_PER_PERSON)})</div>` : ''}
+                </div>
+            `;
+
+            card.appendChild(header);
+            card.appendChild(qrContainer);
+            card.appendChild(info);
+            grid.appendChild(card);
+
+            new QRCode(qrContainer, {
+                text: ticket.qrCode,
+                width: 180,
+                height: 180,
+                colorDark: '#047857',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        });
+    </script>
+</body>
+</html>
